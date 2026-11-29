@@ -594,6 +594,26 @@ def test_file_table_renders_and_configures_columns(qapp: QApplication) -> None:
     assert table.grab().toImage().size() == empty.size()
 
 
+def test_file_table_repaints_whole_rows_on_selection_and_current_change(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    table = FileTable()
+    table.resize(600, 200)
+    table.setModel(QStandardItemModel(4, 4))
+    table.configure_columns()
+    table.show()
+    qapp.processEvents()
+    updated: list[tuple[int, int]] = []
+    monkeypatch.setattr(table, "_update_rows", lambda first, last: updated.append((first, last)))
+
+    table.setCurrentIndex(table.model().index(1, 0))
+    assert (1, 1) in updated
+    updated.clear()
+    table.setCurrentIndex(table.model().index(2, 3))
+    # Old and new row, both as current row and as selection.
+    assert {(1, 1), (2, 2)} <= set(updated)
+
+
 @pytest.mark.parametrize("widget_type", [DropZone, FileTable, InstanceTree])
 def test_drag_highlight_and_local_drop(
     qapp: QApplication, tmp_path: Path, widget_type: type[DropZone | FileTable | InstanceTree]

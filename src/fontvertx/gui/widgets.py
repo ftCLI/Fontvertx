@@ -5,8 +5,11 @@ from pathlib import Path
 
 from PySide6.QtCore import (
     QEvent,
+    QItemSelection,
     QLocale,
+    QModelIndex,
     QObject,
+    QPersistentModelIndex,
     QPoint,
     QPointF,
     QRect,
@@ -1463,13 +1466,42 @@ class FileTable(QTableView):
                 row = self.rowAt(round(event.position().y()))
             if row != self._tail_hover_row:
                 for changed in (self._tail_hover_row, row):
-                    if changed >= 0:
-                        top = self.rowViewportPosition(changed)
-                        self.viewport().update(
-                            0, top, self.viewport().width(), self.rowHeight(changed)
-                        )
+                    self._update_rows(changed, changed)
                 self._tail_hover_row = row
         return super().viewportEvent(event)
+
+    def _update_rows(self, first: int, last: int) -> None:
+        """Repaint rows ``first``..``last`` across the whole viewport width.
+
+        The row background (selection, current row, focus bar) runs to the view's edge,
+        past the last column, but Qt only repaints the cells of the rows it changes.
+        """
+        if first < 0 or last < first:
+            return
+        top = self.rowViewportPosition(first)
+        bottom = self.rowViewportPosition(last) + self.rowHeight(last)
+        if bottom <= 0 or top >= self.viewport().height():
+            return
+        top = max(top, 0)
+        bottom = min(bottom, self.viewport().height())
+        self.viewport().update(0, top, self.viewport().width(), bottom - top)
+
+    def selectionChanged(self, selected: QItemSelection, deselected: QItemSelection) -> None:
+        super().selectionChanged(selected, deselected)
+        for selection in (selected, deselected):
+            for i in range(selection.count()):
+                selection_range = selection.at(i)
+                self._update_rows(selection_range.top(), selection_range.bottom())
+
+    def currentChanged(
+        self,
+        current: QModelIndex | QPersistentModelIndex,
+        previous: QModelIndex | QPersistentModelIndex,
+    ) -> None:
+        super().currentChanged(current, previous)
+        for index in (previous, current):
+            if index.isValid():
+                self._update_rows(index.row(), index.row())
 
     # Logical indexes of the columns sized from their content (see column_widths).
     FIXED_COLUMNS = {"format": 1, "outlines": 2, "upm": 3}
