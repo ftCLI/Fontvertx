@@ -2,6 +2,7 @@
 
 from html import escape
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import (
     QEvent,
@@ -727,7 +728,13 @@ class HoverIconButton(KeyboardPushButton):
             )
 
 
-class _NoWheelMixin:
+if TYPE_CHECKING:
+    _NoWheelBase = QWidget
+else:
+    _NoWheelBase = object
+
+
+class _NoWheelMixin(_NoWheelBase):
     """Lets the mouse wheel scroll the page unless the control has keyboard focus.
 
     Qt gives WheelFocus controls focus on a wheel event and then changes their value,
