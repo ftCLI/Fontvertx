@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QSizePolicy,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -26,6 +25,7 @@ from fontvertx.gui.widgets import (
     UPM_STEP_VALUES,
     DecimalSpinBox,
     KeyboardPushButton,
+    NoWheelSpinBox,
     StepperField,
     UpmSpinBox,
     card_heading,
@@ -230,7 +230,7 @@ class ProfileOptionsPanel(QGroupBox):
         )
         self.simplify_label = QLabel("Simplify (0–3)")
         self.simplify_label.setWordWrap(True)
-        self.simplify = QSpinBox()
+        self.simplify = NoWheelSpinBox()
         self.simplify.setRange(0, 3)
         self.simplify.setSpecialValueText("Off")
         self.simplify_label.setToolTip(

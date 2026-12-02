@@ -19,9 +19,12 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
+    QComboBox,
     QDoubleSpinBox,
     QLabel,
+    QLineEdit,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QStyleFactory,
     QToolTip,
@@ -56,6 +59,9 @@ from fontvertx.gui.widgets import (
     FolderSplitButton,
     HoverIconButton,
     KeyboardPushButton,
+    NoWheelComboBox,
+    NoWheelSpinBox,
+    PopupComboBox,
     StepperField,
     UpmSpinBox,
     accept_local_files,
@@ -925,3 +931,67 @@ def test_profile_combo_items_have_no_tooltips(qapp: QApplication) -> None:
     assert isinstance(model, QStandardItemModel)
     for row in range(model.rowCount()):
         assert not model.item(row).toolTip()
+
+
+def _no_wheel_controls() -> list[QWidget]:
+    combo = NoWheelComboBox()
+    combo.addItems(["a", "b", "c"])
+    combo.setCurrentIndex(1)
+    spin = NoWheelSpinBox()
+    spin.setRange(0, 10)
+    spin.setValue(5)
+    double = DecimalSpinBox()
+    double.setRange(0, 10)
+    double.setValue(5)
+    return [combo, spin, double, UpmSpinBox(), PopupComboBox()]
+
+
+def _value(control: QWidget) -> object:
+    return control.currentIndex() if isinstance(control, QComboBox) else control.value()
+
+
+@pytest.mark.parametrize("index", range(5))
+def test_no_wheel_controls_let_the_scroll_area_scroll_unless_focused(
+    qapp: QApplication, index: int
+) -> None:
+    control = _no_wheel_controls()[index]
+    if isinstance(control, PopupComboBox):
+        control.addItems(["a", "b", "c"])
+        control.setCurrentIndex(1)
+    assert control.focusPolicy() == Qt.FocusPolicy.StrongFocus
+    content = QWidget()
+    layout = QVBoxLayout(content)
+    other = QLineEdit()
+    layout.addWidget(other)
+    layout.addSpacing(400)
+    layout.addWidget(control if isinstance(control, QComboBox) else StepperField(control))
+    layout.addSpacing(800)
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    area.setWidget(content)
+    area.resize(300, 600)
+    area.show()
+    QTest.qWaitForWindowExposed(area)
+    other.setFocus()
+    qapp.processEvents()
+    scroll_bar = area.verticalScrollBar()
+
+    def wheel_over_control() -> None:
+        # Through the window, so the event is spontaneous and propagates like real input.
+        pos = QPointF(control.mapTo(area, control.rect().center()))
+        QTest.wheelEvent(area.windowHandle(), pos, QPoint(0, -120))
+        qapp.processEvents()
+
+    before = _value(control)
+    wheel_over_control()
+    assert _value(control) == before
+    assert not control.hasFocus()
+    assert scroll_bar.value() > 0
+
+    control.setFocus()
+    qapp.processEvents()
+    scrolled = scroll_bar.value()
+    wheel_over_control()
+    assert _value(control) != before
+    assert scroll_bar.value() == scrolled
+    area.close()

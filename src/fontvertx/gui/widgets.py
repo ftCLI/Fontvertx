@@ -727,7 +727,40 @@ class HoverIconButton(KeyboardPushButton):
             )
 
 
-class DecimalSpinBox(QDoubleSpinBox):
+class _NoWheelMixin:
+    """Lets the mouse wheel scroll the page unless the control has keyboard focus.
+
+    Qt gives WheelFocus controls focus on a wheel event and then changes their value,
+    so scrolling a page over a combo or spin box would hijack the scroll. With
+    StrongFocus the wheel no longer grabs focus; an unfocused control ignores the
+    event, which then propagates to the enclosing QScrollArea. Ignoring (rather than
+    filtering the event out) is what keeps the page scrolling.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        if self.hasFocus():
+            super().wheelEvent(event)
+        else:
+            event.ignore()
+
+
+class NoWheelComboBox(_NoWheelMixin, QComboBox):
+    """Combo box that changes value on wheel only while focused."""
+
+
+class NoWheelSpinBox(_NoWheelMixin, QSpinBox):
+    """Spin box that changes value on wheel only while focused."""
+
+
+class NoWheelDoubleSpinBox(_NoWheelMixin, QDoubleSpinBox):
+    """Double spin box that changes value on wheel only while focused."""
+
+
+class DecimalSpinBox(NoWheelDoubleSpinBox):
     """Double spin box that accepts both '.' and ',' as decimal separator."""
 
     def __init__(self) -> None:
@@ -741,7 +774,7 @@ class DecimalSpinBox(QDoubleSpinBox):
         return super().valueFromText(text.replace(",", "."))
 
 
-class UpmSpinBox(QSpinBox):
+class UpmSpinBox(NoWheelSpinBox):
     """Spin box whose steps jump between supported units-per-em values.
 
     A disabled field shows an empty text: its value applies only while the
@@ -793,7 +826,7 @@ class StepperField(QWidget):
         self.spin_box.lineEdit().deselect()
 
 
-class PopupComboBox(QComboBox):
+class PopupComboBox(NoWheelComboBox):
     """Combo whose popup container is frameless and transparent, so only the list is drawn.
 
     The closed combo elides its current text with "…" when it does not fit; the full text
