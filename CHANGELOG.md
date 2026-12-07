@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1
+
+- Font list: selecting a font, or moving the current row with the keyboard, highlights
+  the whole row up to the right edge of the list. The strip to the right of the last
+  column could stay highlighted on the previous row.
+- Updated dependencies, including PySide6 6.12.1 and FontTools 4.69.1 in the
+  ready-to-run apps.
+- README: describes the web-font CSS, variable-font instances, the supported systems and
+  links the changelog.
+
 ## 1.2.0
 
 - Dark theme: the window follows the system's light or dark appearance (Windows, macOS

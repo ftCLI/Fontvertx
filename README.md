@@ -1,7 +1,7 @@
 # Fontvertx
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ftCLI/Fontvertx/v1.2.0/src/fontvertx/assets/fontvertx-256.png" alt="Fontvertx logo" width="160" height="160">
+  <img src="https://raw.githubusercontent.com/ftCLI/Fontvertx/v1.2.1/src/fontvertx/assets/fontvertx-256.png" alt="Fontvertx logo" width="160" height="160">
 </p>
 
 <p align="center">
@@ -9,15 +9,17 @@
   Local, batch-ready, and built on established font tools.
 </p>
 
-Fontvertx converts fonts between TrueType, PostScript (CFF), WOFF and WOFF2, extracts individual fonts from TTC/OTC collections, and exports variable-font instances as static fonts. It comes as a desktop app (GUI) and a command-line tool (CLI) that share the same conversion engine.
+Fontvertx converts fonts between TrueType, PostScript (CFF), WOFF and WOFF2, extracts individual fonts from TTC/OTC collections, and exports variable-font instances as static fonts. It comes as a desktop app (GUI) and a command-line tool (CLI) that share the same conversion engine, and runs on Windows, macOS and Linux.
 
-![Fontvertx main window](https://raw.githubusercontent.com/ftCLI/Fontvertx/v1.2.0/docs/images/fontvertx-main-window.png)
+![Fontvertx main window](https://raw.githubusercontent.com/ftCLI/Fontvertx/v1.2.1/docs/images/fontvertx-main-window.png)
 
 ## Features
 
 - **Fully local** — your fonts never leave your machine: no uploads, no online services.
 - **Batch processing** — add files or entire folders and convert hundreds of fonts in a single run.
 - **Fine-grained control** — curve-conversion tolerance, target UPM, contour simplification, autohinting, subroutinization and more.
+- **Web-ready output** — optionally writes a `fonts.css` with `@font-face` rules and a class for each OpenType feature found in the fonts.
+- **Variable fonts** — export the named instances as static fonts, or add custom instances at any axis location in the app.
 - **Organized output** — build a folder structure from font properties and conversion settings.
 - **Controllable batches** — pause, resume or cancel mid-run; incompatible fonts are explained, not silently skipped.
 - **One engine** — the GUI and the CLI produce identical results.
@@ -44,7 +46,9 @@ Download the zip for your system from the [latest release](https://github.com/ft
 - **Windows 10 or 11 (64-bit):** `Fontvertx-<version>-windows-x64.zip` — unzip and run `Fontvertx.exe`.
 - **macOS 14.4 or later, Apple Silicon:** `Fontvertx-<version>-macos-arm64.zip` — unzip and move `Fontvertx.app` to Applications.
 
-The apps are not signed, so Windows and macOS warn you on first launch. The [manual](https://github.com/ftCLI/Fontvertx/blob/v1.2.0/docs/manual.md#22-ready-to-run-app-windows-and-macos) explains how to open them.
+On Linux, install it with Python (below).
+
+The apps are not signed, so Windows and macOS warn you on first launch. The [manual](https://github.com/ftCLI/Fontvertx/blob/v1.2.1/docs/manual.md#22-ready-to-run-app-windows-and-macos) explains how to open them.
 
 ### With Python (3.12 or later)
 
@@ -72,6 +76,9 @@ Then run `fontvertx` for the desktop app or `fontvertx-cli` for the command line
 # Convert all fonts in a folder and its subfolders to WOFF and WOFF2
 fontvertx-cli ft2wf ./fonts --recursive --output-dir ./converted
 
+# WOFF2 only, with a fonts.css for the web
+fontvertx-cli ft2wf ./fonts --no-woff --css-kit
+
 # TrueType to PostScript with a tighter tolerance
 fontvertx-cli ttf2otf ./fonts --tolerance 0.5
 ```
@@ -82,7 +89,7 @@ Run `fontvertx-cli --help` or `fontvertx-cli <conversion> --help` for every opti
 
 ## Documentation
 
-The **[user manual](https://github.com/ftCLI/Fontvertx/blob/v1.2.0/docs/manual.md)** covers every conversion and option, variable-font instances, output organization, the CLI, logs and troubleshooting.
+The **[user manual](https://github.com/ftCLI/Fontvertx/blob/v1.2.1/docs/manual.md)** covers every conversion and option, variable-font instances, output organization, the CLI, logs and troubleshooting. What changed in each release is in the [changelog](https://github.com/ftCLI/Fontvertx/blob/v1.2.1/CHANGELOG.md).
 
 ## Development
 
@@ -99,7 +106,7 @@ The ready-to-run apps are built with PyInstaller: `.\packaging\windows\build.ps1
 
 ## License
 
-MIT — see [LICENSE](https://github.com/ftCLI/Fontvertx/blob/v1.2.0/LICENSE).
+MIT — see [LICENSE](https://github.com/ftCLI/Fontvertx/blob/v1.2.1/LICENSE).
 
 ## Acknowledgments
 
